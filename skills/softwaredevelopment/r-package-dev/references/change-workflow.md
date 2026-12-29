@@ -25,28 +25,8 @@
 
 - Follow the existing test framework, file layout, naming, fixture style, and level of detail. Add tests for meaningful behavior and edge cases.
 - Never change an existing test merely to make it pass without first explaining why the test, rather than the implementation, is wrong and asking the user's permission. This also applies to pre-existing baseline failures.
-- For tests that assert an error, capture the message with `testthat::expect_snapshot(error = TRUE)`. When the package controls the error text, also set `cran = TRUE`.
-- Keep tests independent of global state. If temporary state is unavoidable, restore it on exit, including after errors. Prefer an existing state helper. If `withr` is already a dependency, its temporary-state helpers may fit; ask before adding it. For a dependency-light package, a small local helper such as this is an option when a random seed must be controlled:
-
-```r
-with_seed <- function(seed, expr) {
-  had_seed <- exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
-  if (had_seed) {
-    old_seed <- get(".Random.seed", envir = .GlobalEnv, inherits = FALSE)
-  }
-
-  on.exit({
-    if (had_seed) {
-      assign(".Random.seed", old_seed, envir = .GlobalEnv)
-    } else if (exists(".Random.seed", envir = .GlobalEnv, inherits = FALSE)) {
-      rm(".Random.seed", envir = .GlobalEnv)
-    }
-  }, add = TRUE)
-
-  set.seed(seed)
-  force(expr)
-}
-```
+- Keep tests independent of global state. If temporary state is unavoidable, prefer an existing helper that restores it on exit, including after errors.
+- For packages using testthat, follow the [R Create Tests skill](../../r-create-tests/SKILL.md) when adding or revising tests. It covers style conflicts, fixture isolation, error assertions, and snapshot approval.
 
 ## Finish the change
 
